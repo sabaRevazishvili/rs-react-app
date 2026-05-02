@@ -2,6 +2,7 @@ import { Component } from 'react';
 
 interface ErrorCardProps {
   onReset: () => void;
+  errorMessage: string;
 }
 
 export default class ErrorCard extends Component<ErrorCardProps> {
@@ -17,8 +18,7 @@ export default class ErrorCard extends Component<ErrorCardProps> {
         </h2>
 
         <p className="text-red-200/60 text-sm mb-6 leading-relaxed">
-          We couldnt load the music data. Please try again or check your
-          connection.
+          {this.props.errorMessage}
         </p>
 
         <button
