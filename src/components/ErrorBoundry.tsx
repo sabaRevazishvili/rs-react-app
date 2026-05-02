@@ -1,4 +1,5 @@
 import React, { type ErrorInfo, type ReactNode } from 'react';
+import ErrorCard from './ErrorCard';
 
 type Props = {
   children: ReactNode;
@@ -18,18 +19,24 @@ export default class ErrorBoundary extends React.Component<
     errorMessage: '',
   };
 
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return {
+      hasError: true,
+      errorMessage: error.message,
+    };
+  }
+
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     console.error('ErrorBoundary caught:', error, errorInfo);
-
-    this.setState({
-      errorMessage: error.message,
-      hasError: true,
-    });
   }
+
+  resetError = () => {
+    this.setState({ hasError: false, errorMessage: '' });
+  };
 
   render(): ReactNode {
     return this.state.hasError ? (
-      <h1>{this.state.errorMessage}</h1>
+      <ErrorCard onReset={this.resetError} />
     ) : (
       this.props.children
     );

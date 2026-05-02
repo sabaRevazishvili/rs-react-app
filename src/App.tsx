@@ -1,5 +1,4 @@
 import { Component } from 'react';
-import ErrorBoundary from './components/ErrorBoundry';
 import Search from './components/Search';
 import CardList from './components/CardList';
 import { fetchSongs, type Song } from './api/songs';
@@ -9,6 +8,7 @@ interface AppState {
   loading: boolean;
   error: string | null;
   query: string;
+  errorTest: boolean; // ← add this
 }
 
 export default class App extends Component<object, AppState> {
@@ -21,6 +21,7 @@ export default class App extends Component<object, AppState> {
       loading: false,
       error: null,
       query: savedQuery,
+      errorTest: false, // ← add this
     };
   }
 
@@ -49,10 +50,11 @@ export default class App extends Component<object, AppState> {
   };
 
   render() {
-    const { songs, loading, error } = this.state;
+    const { songs, loading, error, errorTest } = this.state;
+    if (errorTest) throw new Error('Test error'); // ← throws during render ✅
 
     return (
-      <ErrorBoundary>
+      <main>
         <header className="text-4xl text-center">
           <h1>Music Search App</h1>
         </header>
@@ -68,7 +70,13 @@ export default class App extends Component<object, AppState> {
             <CardList songs={songs} loading={loading} error={error} />
           </section>
         </main>
-      </ErrorBoundary>
+        <button
+          onClick={() => this.setState({ errorTest: true })}
+          className="pointer fixed bottom-10 right-10 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"
+        >
+          Test Error
+        </button>
+      </main>
     );
   }
 }
