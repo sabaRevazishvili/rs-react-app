@@ -17,7 +17,7 @@ export default class CardList extends Component<CardListProps> {
     if (songs.length === 0) return <p>No results found.</p>;
 
     return (
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-4 gap-4 p-4">
         {songs.map((song) => (
           <Card
             key={song.trackId}
