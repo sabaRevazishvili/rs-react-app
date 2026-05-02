@@ -22,9 +22,9 @@ export default class Card extends Component<CardProps> {
 
         <div className="flex justify-between flex-col items-start gap-2">
           <h3 className="text-white font-bold text-lg truncate leading-tight">
-            {artistName}
+            {songName}
           </h3>
-          <p className="text-gray-400 text-sm mt-1 truncate">{songName}</p>
+          <p className="text-gray-400 text-sm mt-1 truncate"> {artistName}</p>
           <p className="text-gray-500 text-xs">{collectionName}</p>
         </div>
       </div>
