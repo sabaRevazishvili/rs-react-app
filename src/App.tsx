@@ -26,7 +26,7 @@ export default class App extends Component<object, AppState> {
   }
 
   componentDidMount() {
-    this.getSongs(this.state.query || 'pop');
+    this.getSongs(this.state.query || 'rap');
   }
 
   getSongs = async (term: string) => {
@@ -60,7 +60,7 @@ export default class App extends Component<object, AppState> {
 
     return (
       <main>
-        <header className="text-4xl text-center">
+        <header className="text-5xl text-center mt-10 font-semibold tracking-tight">
           <h1>Music Search App</h1>
         </header>
         <main>
