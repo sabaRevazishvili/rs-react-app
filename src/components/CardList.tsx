@@ -1,11 +1,13 @@
 import { Component } from 'react';
 import Card from './Card';
 import { type Song } from '../api/songs';
+import ErrorCard from './ErrorCard';
 
 interface CardListProps {
   songs: Song[];
   loading: boolean;
   error: string | null;
+  onReset: () => void; 
 }
 
 export default class CardList extends Component<CardListProps> {
@@ -13,8 +15,15 @@ export default class CardList extends Component<CardListProps> {
     const { songs, loading, error } = this.props;
 
     if (loading) return <p>Loading...</p>;
-    if (error) return <p>{error}</p>;
-    if (songs.length === 0) return <p>No results found.</p>;
+    if (error)
+      return <ErrorCard onReset={this.props.onReset} errorMessage={error} />;
+    if (songs.length === 0)
+      return (
+        <ErrorCard
+          onReset={this.props.onReset}
+          errorMessage="No songs found. Try a different search term."
+        />
+      );
 
     return (
       <div className="grid grid-cols-4 gap-4 p-4">

@@ -8,7 +8,7 @@ interface AppState {
   loading: boolean;
   error: string | null;
   query: string;
-  errorTest: boolean; // ← add this
+  errorTest: boolean;
 }
 
 export default class App extends Component<object, AppState> {
@@ -21,7 +21,7 @@ export default class App extends Component<object, AppState> {
       loading: false,
       error: null,
       query: savedQuery,
-      errorTest: false, // ← add this
+      errorTest: false,
     };
   }
 
@@ -49,9 +49,14 @@ export default class App extends Component<object, AppState> {
     });
   };
 
+  handleReset = () => {
+    this.setState({ error: null, songs: [] });
+    this.getSongs(this.state.query || 'pop');
+  };
+
   render() {
     const { songs, loading, error, errorTest } = this.state;
-    if (errorTest) throw new Error('Test error'); // ← throws during render ✅
+    if (errorTest) throw new Error('Test error');
 
     return (
       <main>
@@ -67,7 +72,12 @@ export default class App extends Component<object, AppState> {
           </section>
 
           <section>
-            <CardList songs={songs} loading={loading} error={error} />
+            <CardList
+              songs={songs}
+              loading={loading}
+              error={error}
+              onReset={this.handleReset}
+            />
           </section>
         </main>
         <button

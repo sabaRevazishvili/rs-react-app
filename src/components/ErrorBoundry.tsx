@@ -36,7 +36,10 @@ export default class ErrorBoundary extends React.Component<
 
   render(): ReactNode {
     return this.state.hasError ? (
-      <ErrorCard onReset={this.resetError} />
+      <ErrorCard
+        onReset={this.resetError}
+        errorMessage={this.state.errorMessage}
+      />
     ) : (
       this.props.children
     );
