@@ -19,7 +19,7 @@ interface ItunesResponse {
 
 export async function fetchSongs(term: string): Promise<Song[]> {
   const res = await fetch(
-    `${BASE_URL}/search?term=${encodeURIComponent(term)}&entity=song&limit=10`
+    `${BASE_URL}/search?term=${encodeURIComponent(term)}&entity=song&limit=12`
   );
 
   if (!res.ok)
