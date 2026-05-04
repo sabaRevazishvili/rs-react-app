@@ -50,8 +50,10 @@ export default class App extends Component<object, AppState> {
   };
 
   handleReset = () => {
-    this.setState({ error: null, songs: [] });
-    this.getSongs(this.state.query || 'pop');
+    const query = this.state.query || 'rap';
+    this.setState({ error: null, songs: [] }, () => {
+      this.getSongs(query);
+    });
   };
 
   render() {
@@ -63,7 +65,7 @@ export default class App extends Component<object, AppState> {
         <header className="text-5xl text-center mt-10 font-semibold tracking-tight">
           <h1>Music Search App</h1>
         </header>
-        <main>
+        <div>
           <section>
             <Search
               onSearch={this.handleSearch}
@@ -79,7 +81,7 @@ export default class App extends Component<object, AppState> {
               onReset={this.handleReset}
             />
           </section>
-        </main>
+        </div>
         <button
           onClick={() => this.setState({ errorTest: true })}
           className="pointer fixed bottom-10 right-10 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"

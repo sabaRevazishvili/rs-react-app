@@ -33,7 +33,7 @@ export default class Search extends Component<SearchProps, SearchState> {
               value={this.state.input}
               onChange={this.handleChange}
               placeholder="Search Artist for..."
-              className="w-full bg-[#2d3135] text-white pl-12 pr-24 py-3 rounded-full border border-transparent focus:border-gray-500 focus:outline-none transition-all placeholder-gray-500"
+              className="w-full bg-[#2d3135] text-white pl-5 pr-24 py-3 rounded-full border border-transparent focus:border-gray-500 focus:outline-none transition-all placeholder-gray-500"
             />
 
             <button
