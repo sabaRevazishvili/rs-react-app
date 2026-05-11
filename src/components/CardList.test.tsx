@@ -34,7 +34,6 @@ describe('CardList', () => {
     const { container } = render(
       <CardList songs={[]} loading={true} error={null} onReset={() => {}} />
     );
-    // spinner has animate-spin class
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
   });
 

@@ -34,6 +34,5 @@ describe('Card', () => {
 
   it('renders with empty strings without crashing', () => {
     render(<Card image="" artistName="" songName="" collectionName="" />);
-    // should not throw
   });
 });

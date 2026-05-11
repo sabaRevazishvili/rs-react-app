@@ -3,7 +3,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
-// Mock the fetchSongs API module
 vi.mock('./api/songs.ts', () => ({
   fetchSongs: vi.fn(),
 }));
@@ -138,10 +137,8 @@ describe('App', () => {
     render(<App />);
     await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(1));
 
-    // Search same term
     await userEvent.click(screen.getByRole('button', { name: /search/i }));
 
-    // still only called once
     expect(mockFetchSongs).toHaveBeenCalledTimes(1);
   });
 

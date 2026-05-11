@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { Component } from 'react';
 import ErrorBoundary from './ErrorBoundry';
 
-// A component that throws when told to
 class BombComponent extends Component<{ shouldThrow: boolean }> {
   render() {
     if (this.props.shouldThrow) {
@@ -15,7 +14,6 @@ class BombComponent extends Component<{ shouldThrow: boolean }> {
 }
 
 describe('ErrorBoundary', () => {
-  // suppress console.error noise from intentional throws
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -73,11 +71,9 @@ describe('ErrorBoundary', () => {
       screen.getByRole('heading', { name: /something went wrong/i })
     ).toBeInTheDocument();
 
-    // just verify clicking doesn't throw and the button is interactive
     const button = screen.getByRole('button', { name: /try again/i });
     expect(button).toBeInTheDocument();
     await userEvent.click(button);
-    // button was clickable — reset was triggered
   });
   it('logs the error to console.error', () => {
     render(
