@@ -1,5 +1,5 @@
 const About = () => {
-  return <div>About Page</div>;
+  return <main className="mt-20">About Page</main>;
 };
 
 export default About;

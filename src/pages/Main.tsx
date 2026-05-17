@@ -31,7 +31,7 @@ const Main = () => {
 
   return (
     <main>
-      <header className="text-5xl text-center mt-10 font-semibold tracking-tight">
+      <header className="text-5xl text-center mt-20 font-semibold tracking-tight">
         <h1>Music Search</h1>
       </header>
       <div>
