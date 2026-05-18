@@ -31,6 +31,7 @@ const CardList = ({ songs, loading, error, onReset }: CardListProps) => {
     <div className="grid grid-cols-4 gap-4 p-4">
       {songs.map((song) => (
         <Card
+          trackId={song.trackId}
           key={song.trackId}
           image={song.artworkUrl100}
           artistName={song.artistName}
