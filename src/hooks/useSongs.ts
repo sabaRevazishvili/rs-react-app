@@ -1,4 +1,3 @@
-// src/hooks/useSongs.ts
 import { useState } from 'react';
 import { fetchSongs, type Song } from '../api/songs';
 
@@ -22,5 +21,5 @@ export const useSongs = () => {
     }
   };
 
-return { songs, loading, error, getSongs, setError, setSongs };
+  return { songs, loading, error, getSongs, setError, setSongs };
 };
