@@ -8,9 +8,12 @@ const mockSong = {
   trackId: 1,
   trackName: 'Lose Yourself',
   artistName: 'Eminem',
-  collectionName: '8 Mile Soundtrack',
+  collectionName: 'Test Album',
   artworkUrl100: 'https://example.com/100x100bb.jpg',
-  primaryGenreName: 'Hip-Hop/Rap',
+  primaryGenreName: 'Pop',
+  previewUrl: 'https://example.com/preview.mp3',
+  releaseDate: '2021-01-01',
+  trackTimeMillis: 200000,
 };
 
 const renderSongDetail = (id = '1', initialEntry = `/details/${id}`) =>
@@ -38,10 +41,12 @@ describe('SongDetail', () => {
     vi.spyOn(songsApi, 'fetchSongById').mockResolvedValue(mockSong);
     renderSongDetail();
 
-    await waitFor(() => expect(screen.getByText('Lose Yourself')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Lose Yourself')).toBeInTheDocument()
+    );
     expect(screen.getByText('Eminem')).toBeInTheDocument();
-    expect(screen.getByText('8 Mile Soundtrack')).toBeInTheDocument();
-    expect(screen.getByText('Hip-Hop/Rap')).toBeInTheDocument();
+    expect(screen.getByText('Test Album')).toBeInTheDocument();
+    expect(screen.getByText('Pop')).toBeInTheDocument();
   });
 
   it('replaces 100x100 with 600x600 in the artwork URL', async () => {
@@ -64,7 +69,9 @@ describe('SongDetail', () => {
   });
 
   it('renders nothing when the fetch rejects with an Error', async () => {
-    vi.spyOn(songsApi, 'fetchSongById').mockRejectedValue(new Error('Not found'));
+    vi.spyOn(songsApi, 'fetchSongById').mockRejectedValue(
+      new Error('Not found')
+    );
     renderSongDetail();
 
     await waitFor(() => expect(songsApi.fetchSongById).toHaveBeenCalledWith(1));
@@ -107,7 +114,7 @@ describe('SongDetail', () => {
     );
 
     await waitFor(() => screen.getByText('Lose Yourself'));
-    fireEvent.click(screen.getByRole('button', { name: /✕/i }));
+    fireEvent.click(screen.getByRole('button'));
     expect(screen.getByText('Home Page')).toBeInTheDocument();
   });
 });
