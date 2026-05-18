@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Component } from 'react';
-import ErrorBoundary from './ErrorBoundry';
+import ErrorBoundary from '../components/ErrorBoundry';
 
 class BombComponent extends Component<{ shouldThrow: boolean }> {
   render() {

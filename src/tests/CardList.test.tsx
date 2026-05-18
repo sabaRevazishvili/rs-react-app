@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -39,12 +40,14 @@ describe('CardList', () => {
 
   it('does not show cards when loading', () => {
     render(
-      <CardList
-        songs={mockSongs}
-        loading={true}
-        error={null}
-        onReset={() => {}}
-      />
+      <MemoryRouter>
+        <CardList
+          songs={mockSongs}
+          loading={true}
+          error={null}
+          onReset={() => {}}
+        />
+      </MemoryRouter>
     );
     expect(screen.queryByText('HUMBLE.')).not.toBeInTheDocument();
   });
@@ -70,24 +73,28 @@ describe('CardList', () => {
 
   it('renders the correct number of cards', () => {
     render(
-      <CardList
-        songs={mockSongs}
-        loading={false}
-        error={null}
-        onReset={() => {}}
-      />
+      <MemoryRouter>
+        <CardList
+          songs={mockSongs}
+          loading={false}
+          error={null}
+          onReset={() => {}}
+        />
+      </MemoryRouter>
     );
     expect(screen.getAllByRole('img')).toHaveLength(2);
   });
 
   it('renders all song names', () => {
     render(
-      <CardList
-        songs={mockSongs}
-        loading={false}
-        error={null}
-        onReset={() => {}}
-      />
+      <MemoryRouter>
+        <CardList
+          songs={mockSongs}
+          loading={false}
+          error={null}
+          onReset={() => {}}
+        />
+      </MemoryRouter>
     );
     expect(screen.getByText('HUMBLE.')).toBeInTheDocument();
     expect(screen.getByText('DNA.')).toBeInTheDocument();

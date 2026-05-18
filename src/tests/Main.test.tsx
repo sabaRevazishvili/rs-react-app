@@ -1,13 +1,14 @@
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import App from './App';
+import Main from '../pages/Main';
 
-vi.mock('./api/songs.ts', () => ({
+vi.mock('../api/songs.ts', () => ({
   fetchSongs: vi.fn(),
 }));
 
-import { fetchSongs } from './api/songs';
+import { fetchSongs } from '../api/songs';
 const mockFetchSongs = vi.mocked(fetchSongs);
 
 const mockSongs = [
@@ -48,39 +49,59 @@ describe('App', () => {
 
   it('renders the app heading', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     expect(
-      screen.getByRole('heading', { name: /music search app/i })
+      screen.getByRole('heading', { name: /music search/i })
     ).toBeInTheDocument();
   });
 
   it('calls fetchSongs on mount with default term "rap" when localStorage is empty', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => {
       expect(mockFetchSongs).toHaveBeenCalledWith('rap');
     });
   });
 
   it('calls fetchSongs on mount with saved query from localStorage', async () => {
-    localStorage.setItem('searchQuery', 'eminem');
+    localStorage.setItem('searchQuery', JSON.stringify('eminem'));
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => {
       expect(mockFetchSongs).toHaveBeenCalledWith('eminem');
     });
   });
 
   it('populates search input with saved localStorage query', async () => {
-    localStorage.setItem('searchQuery', 'drake');
+    localStorage.setItem('searchQuery', JSON.stringify('drake'));
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     expect(screen.getByRole('textbox')).toHaveValue('drake');
   });
 
   it('shows song cards after successful fetch', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => {
       expect(screen.getByText('HUMBLE.')).toBeInTheDocument();
       expect(screen.getByText('DNA.')).toBeInTheDocument();
@@ -90,13 +111,21 @@ describe('App', () => {
   it('shows loading spinner while fetching', async () => {
     // never resolves during this check
     mockFetchSongs.mockReturnValue(new Promise(() => {}));
-    const { container } = render(<App />);
+    const { container } = render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
   });
 
   it('shows error message when fetchSongs rejects', async () => {
     mockFetchSongs.mockRejectedValue(new Error('Network failure'));
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => {
       expect(screen.getByText('Network failure')).toBeInTheDocument();
     });
@@ -104,7 +133,11 @@ describe('App', () => {
 
   it('saves search query to localStorage when user searches', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => expect(mockFetchSongs).toHaveBeenCalled());
 
     const input = screen.getByRole('textbox');
@@ -112,12 +145,16 @@ describe('App', () => {
     await userEvent.type(input, 'kanye');
     await userEvent.click(screen.getByRole('button', { name: /search/i }));
 
-    expect(localStorage.getItem('searchQuery')).toBe('kanye');
+    expect(localStorage.getItem('searchQuery')).toBe(JSON.stringify('kanye'));
   });
 
   it('calls fetchSongs with new query when user searches', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledWith('rap'));
 
     mockFetchSongs.mockClear();
@@ -132,9 +169,13 @@ describe('App', () => {
   });
 
   it('does not call fetchSongs again if search query has not changed', async () => {
-    localStorage.setItem('searchQuery', 'rap');
+    localStorage.setItem('searchQuery', JSON.stringify('rap'));
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(1));
 
     await userEvent.click(screen.getByRole('button', { name: /search/i }));
@@ -144,7 +185,11 @@ describe('App', () => {
 
   it('re-fetches songs when Try Again is clicked after error', async () => {
     mockFetchSongs.mockRejectedValueOnce(new Error('Oops'));
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => screen.getByText('Oops'));
 
     mockFetchSongs.mockResolvedValue(mockSongs);
@@ -157,7 +202,11 @@ describe('App', () => {
 
   it('shows empty state when fetchSongs returns empty array', async () => {
     mockFetchSongs.mockResolvedValue([]);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     await waitFor(() => {
       expect(screen.getByText(/no songs found/i)).toBeInTheDocument();
     });
@@ -165,7 +214,11 @@ describe('App', () => {
 
   it('renders the Test Error button', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <Main />
+      </MemoryRouter>
+    );
     expect(
       screen.getByRole('button', { name: /test error/i })
     ).toBeInTheDocument();
