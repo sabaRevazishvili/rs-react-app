@@ -6,6 +6,7 @@ import { useSearchParams, useNavigate, useMatch } from 'react-router-dom';
 import Pagination from '../components/Paginations';
 import { Outlet } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import Flyout from '../components/Flyout';
 
 const DEFAULT_QUERY = 'rap';
 
@@ -56,7 +57,7 @@ const Main = () => {
         if (isDetailOpen) navigate(`/?${searchParams.toString()}`);
       }}
     >
-      <header className="text-5xl text-center mt-20 font-semibold tracking-tight">
+      <header className="text-5xl text-center pt-20 font-semibold tracking-tight">
         <h1>Music Search</h1>
       </header>
       <div className="flex items-start justify-center">
@@ -80,6 +81,7 @@ const Main = () => {
       >
         Test Error
       </button>
+      <Flyout />
     </main>
   );
 };
