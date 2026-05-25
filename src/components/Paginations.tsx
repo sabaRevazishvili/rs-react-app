@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { useSelectedStore } from '../store/useSelectedStore';
 
 const Pagination = ({ totalPages }: { totalPages: number }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -12,8 +13,14 @@ const Pagination = ({ totalPages }: { totalPages: number }) => {
     window.scrollTo(0, 0);
   };
 
+  const { selectedItems } = useSelectedStore();
+
+  const isFlyoutOpen = selectedItems.length > 0;
+
   return (
-    <div className="flex justify-center gap-2 mt-4">
+    <div
+      className={`flex justify-center gap-2 mt-4 ${isFlyoutOpen ? 'mb-30' : 'mb-5'}`}
+    >
       {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
         <button
           key={p}
