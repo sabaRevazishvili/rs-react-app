@@ -1,19 +1,33 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Outlet } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
+import { ThemeProvider } from '../context/ThemeProvider';
+
 import App from '../App';
 
-// Main must render <Outlet /> so nested routes (e.g. SongDetail) can mount
-vi.mock('../pages/Main', () => ({ default: () => <div>Main Page<Outlet /></div> }));
+vi.mock('../pages/Main', () => ({
+  default: () => (
+    <div>
+      Main Page
+      <Outlet />
+    </div>
+  ),
+}));
 vi.mock('../pages/About', () => ({ default: () => <div>About Page</div> }));
-vi.mock('../pages/NotFound', () => ({ default: () => <div>Not Found Page</div> }));
+vi.mock('../pages/NotFound', () => ({
+  default: () => <div>Not Found Page</div>,
+}));
 vi.mock('../components/Navbar', () => ({ default: () => <nav>Navbar</nav> }));
-vi.mock('../components/SongDetail', () => ({ default: () => <div>Song Detail</div> }));
+vi.mock('../components/SongDetail', () => ({
+  default: () => <div>Song Detail</div>,
+}));
 
 const renderApp = (initialEntry = '/') =>
   render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <App />
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
     </MemoryRouter>
   );
 

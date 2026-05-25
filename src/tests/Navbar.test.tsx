@@ -2,11 +2,14 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
 import Navbar from '../components/Navbar';
+import { ThemeProvider } from '../context/ThemeProvider';
 
 const renderNavbar = () =>
   render(
     <MemoryRouter>
-      <Navbar />
+      <ThemeProvider>
+        <Navbar />
+      </ThemeProvider>
     </MemoryRouter>
   );
 
@@ -19,12 +22,18 @@ describe('Navbar', () => {
 
   it('Home link points to "/"', () => {
     renderNavbar();
-    expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute(
+      'href',
+      '/'
+    );
   });
 
   it('About link points to "/about"', () => {
     renderNavbar();
-    expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute(
+      'href',
+      '/about'
+    );
   });
 
   it('renders a nav element', () => {
