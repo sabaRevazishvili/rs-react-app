@@ -1,22 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Search from '../components/Search';
 import CardList from '../components/CardList';
-import { useSongs } from '../hooks/useSongs';
 import { useSearchParams, useNavigate, useMatch } from 'react-router-dom';
 import Pagination from '../components/Paginations';
 import { Outlet } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import Flyout from '../components/Flyout';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchSongs } from '../api/songs';
 
+const CACHE_TTL = Number(import.meta.env.VITE_CACHE_TTL_MS) || 5 * 60 * 1000;
 const DEFAULT_QUERY = 'rap';
 
 const Main = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const [query, setQuery] = useLocalStorage('searchQuery', '');
-  const { songs, loading, error, getSongs, setError, setSongs } = useSongs();
-
+  const [query, setQuery] = useLocalStorage('searchQuery', DEFAULT_QUERY);
   const [errorTest, setErrorTest] = useState(false);
+
+  const queryClient = useQueryClient();
+
+  const {
+    data: songs = [],
+    isLoading: loading,
+    error,
+  } = useQuery({
+    queryKey: ['songs', query],
+    queryFn: () => {
+      console.log('fetching songs for:', query);
+      return fetchSongs(query);
+    },
+    staleTime: CACHE_TTL,
+    gcTime: CACHE_TTL,
+  });
 
   const page = Number(searchParams.get('page')) || 1;
   const ITEMS_PER_PAGE = 12;
@@ -29,24 +44,14 @@ const Main = () => {
   const navigate = useNavigate();
   const isDetailOpen = useMatch('/details/:id');
 
-  useEffect(() => {
-    const searchTerm = query || DEFAULT_QUERY;
-    getSongs(searchTerm);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleSearch = (q: string) => {
     if (q === query) return;
     setQuery(q);
     setSearchParams({ page: '1' });
-    getSongs(q);
   };
 
   const handleReset = () => {
-    const q = query || DEFAULT_QUERY;
-    setError(null);
-    setSongs([]);
-    getSongs(q);
+    queryClient.invalidateQueries({ queryKey: ['songs', query] });
   };
 
   if (errorTest) throw new Error('Test error');
@@ -68,7 +73,7 @@ const Main = () => {
           <CardList
             songs={currentSongs}
             loading={loading}
-            error={error}
+            error={error instanceof Error ? error.message : null}
             onReset={handleReset}
           />
           {songs.length > 0 && <Pagination totalPages={totalPages} />}
@@ -77,9 +82,15 @@ const Main = () => {
       </div>
       <button
         onClick={() => setErrorTest(true)}
-        className="pointer fixed bottom-10 right-10 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"
+        className="pointer fixed bottom-10 right-4 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"
       >
         Test Error
+      </button>
+      <button
+        onClick={handleReset}
+        className="pointer fixed bottom-10 left-4 bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600"
+      >
+        Refresh
       </button>
       <Flyout />
     </main>

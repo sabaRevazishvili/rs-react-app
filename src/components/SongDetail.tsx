@@ -1,32 +1,28 @@
-import { useEffect, useState } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { fetchSongById, type Song } from '../api/songs';
+import { fetchSongById } from '../api/songs';
+import { useQuery } from '@tanstack/react-query';
+
+const CACHE_TTL = Number(import.meta.env.VITE_CACHE_TTL_MS) || 5 * 60 * 1000;
 
 const SongDetail = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [song, setSong] = useState<Song | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
-    const fetchDetail = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchSongById(Number(id));
-        setSong(data);
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : 'Something went wrong';
-        setError(message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDetail();
-  }, [id]);
+  const {
+    data: song,
+    isLoading: loading,
+    error,
+  } = useQuery({
+    queryKey: ['song', id],
+    queryFn: () => {
+      console.log('fetching song detail for id:', id);
+      return fetchSongById(Number(id));
+    },
+    staleTime: CACHE_TTL,
+    gcTime: CACHE_TTL,
+    enabled: !!id,
+  });
 
   const handleClose = () => {
     navigate(`/?${searchParams.toString()}`);
