@@ -2,6 +2,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Main from '../pages/Main';
 
 vi.mock('../api/songs.ts', () => ({
@@ -36,7 +37,24 @@ const mockSongs = [
   },
 ];
 
-describe('App', () => {
+const createWrapper = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: 0 },
+    },
+  });
+
+  const Wrapper = ({ children }: { children: React.ReactNode }) => (
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </MemoryRouter>
+  );
+
+  Wrapper.displayName = 'TestWrapper';
+  return Wrapper;
+};
+
+describe('Main', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
@@ -47,13 +65,9 @@ describe('App', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders the app heading', async () => {
+  it('renders the app heading', () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     expect(
       screen.getByRole('heading', { name: /music search/i })
     ).toBeInTheDocument();
@@ -61,11 +75,7 @@ describe('App', () => {
 
   it('calls fetchSongs on mount with default term "rap" when localStorage is empty', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     await waitFor(() => {
       expect(mockFetchSongs).toHaveBeenCalledWith('rap');
     });
@@ -74,90 +84,54 @@ describe('App', () => {
   it('calls fetchSongs on mount with saved query from localStorage', async () => {
     localStorage.setItem('searchQuery', JSON.stringify('eminem'));
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     await waitFor(() => {
       expect(mockFetchSongs).toHaveBeenCalledWith('eminem');
     });
   });
 
-  it('populates search input with saved localStorage query', async () => {
+  it('populates search input with saved localStorage query', () => {
     localStorage.setItem('searchQuery', JSON.stringify('drake'));
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     expect(screen.getByRole('textbox')).toHaveValue('drake');
+  });
+
+  it('shows loading spinner while fetching', () => {
+    mockFetchSongs.mockReturnValue(new Promise(() => {}));
+    const { container } = render(<Main />, { wrapper: createWrapper() });
+    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
   });
 
   it('shows song cards after successful fetch', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     await waitFor(() => {
       expect(screen.getByText('HUMBLE.')).toBeInTheDocument();
       expect(screen.getByText('DNA.')).toBeInTheDocument();
     });
   });
 
-  it('shows loading spinner while fetching', async () => {
-    // never resolves during this check
-    mockFetchSongs.mockReturnValue(new Promise(() => {}));
-    const { container } = render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
-    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
-  });
-
   it('shows error message when fetchSongs rejects', async () => {
     mockFetchSongs.mockRejectedValue(new Error('Network failure'));
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     await waitFor(() => {
       expect(screen.getByText('Network failure')).toBeInTheDocument();
     });
   });
 
-  it('saves search query to localStorage when user searches', async () => {
-    mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
-    await waitFor(() => expect(mockFetchSongs).toHaveBeenCalled());
-
-    const input = screen.getByRole('textbox');
-    await userEvent.clear(input);
-    await userEvent.type(input, 'kanye');
-    await userEvent.click(screen.getByRole('button', { name: /search/i }));
-
-    expect(localStorage.getItem('searchQuery')).toBe(JSON.stringify('kanye'));
+  it('shows empty state when fetchSongs returns empty array', async () => {
+    mockFetchSongs.mockResolvedValue([]);
+    render(<Main />, { wrapper: createWrapper() });
+    await waitFor(() => {
+      expect(screen.getByText(/no songs found/i)).toBeInTheDocument();
+    });
   });
 
   it('calls fetchSongs with new query when user searches', async () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
-    await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledWith('rap'));
+    render(<Main />, { wrapper: createWrapper() });
 
-    mockFetchSongs.mockClear();
     const input = screen.getByRole('textbox');
     await userEvent.clear(input);
     await userEvent.type(input, 'travis scott');
@@ -168,28 +142,31 @@ describe('App', () => {
     });
   });
 
+  it('saves search query to localStorage when user searches', async () => {
+    mockFetchSongs.mockResolvedValue(mockSongs);
+    render(<Main />, { wrapper: createWrapper() });
+
+    const input = screen.getByRole('textbox');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'kanye');
+    await userEvent.click(screen.getByRole('button', { name: /search/i }));
+
+    expect(localStorage.getItem('searchQuery')).toBe(JSON.stringify('kanye'));
+  });
+
   it('does not call fetchSongs again if search query has not changed', async () => {
     localStorage.setItem('searchQuery', JSON.stringify('rap'));
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
+
     await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(1));
-
     await userEvent.click(screen.getByRole('button', { name: /search/i }));
-
     expect(mockFetchSongs).toHaveBeenCalledTimes(1);
   });
 
   it('re-fetches songs when Try Again is clicked after error', async () => {
     mockFetchSongs.mockRejectedValueOnce(new Error('Oops'));
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     await waitFor(() => screen.getByText('Oops'));
 
     mockFetchSongs.mockResolvedValue(mockSongs);
@@ -200,27 +177,53 @@ describe('App', () => {
     });
   });
 
-  it('shows empty state when fetchSongs returns empty array', async () => {
-    mockFetchSongs.mockResolvedValue([]);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
-    await waitFor(() => {
-      expect(screen.getByText(/no songs found/i)).toBeInTheDocument();
-    });
-  });
-
-  it('renders the Test Error button', async () => {
+  it('renders the Test Error button', () => {
     mockFetchSongs.mockResolvedValue(mockSongs);
-    render(
-      <MemoryRouter>
-        <Main />
-      </MemoryRouter>
-    );
+    render(<Main />, { wrapper: createWrapper() });
     expect(
       screen.getByRole('button', { name: /test error/i })
     ).toBeInTheDocument();
+  });
+
+  it('renders the Refresh button', () => {
+    mockFetchSongs.mockResolvedValue(mockSongs);
+    render(<Main />, { wrapper: createWrapper() });
+    expect(
+      screen.getByRole('button', { name: /refresh/i })
+    ).toBeInTheDocument();
+  });
+
+  it('refetches when Refresh button is clicked', async () => {
+    mockFetchSongs.mockResolvedValue(mockSongs);
+    render(<Main />, { wrapper: createWrapper() });
+
+    await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(1));
+    await userEvent.click(screen.getByRole('button', { name: /refresh/i }));
+
+    await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(2));
+  });
+
+  it('does not refetch same query twice when navigating back — serves from cache', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, staleTime: 5 * 60 * 1000 },
+      },
+    });
+
+    mockFetchSongs.mockResolvedValue(mockSongs);
+
+    const Wrapper = ({ children }: { children: React.ReactNode }) => (
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+
+    const { rerender } = render(<Main />, { wrapper: Wrapper });
+    await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(1));
+
+    rerender(<Main />);
+    await waitFor(() => expect(mockFetchSongs).toHaveBeenCalledTimes(1));
   });
 });

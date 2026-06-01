@@ -1,6 +1,7 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import SongDetail from '../components/SongDetail';
 import * as songsApi from '../api/songs';
 
@@ -16,22 +17,33 @@ const mockSong = {
   trackTimeMillis: 200000,
 };
 
-const renderSongDetail = (id = '1', initialEntry = `/details/${id}`) =>
-  render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route path="/details/:id" element={<SongDetail />} />
-        <Route path="/" element={<div>Home Page</div>} />
-      </Routes>
-    </MemoryRouter>
+const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: 0 },
+    },
+  });
+
+const renderSongDetail = (id = '1', initialEntry = `/details/${id}`) => {
+  const queryClient = createQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Routes>
+          <Route path="/details/:id" element={<SongDetail />} />
+          <Route path="/" element={<div>Home Page</div>} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
   );
+};
 
 describe('SongDetail', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('shows a loading spinner while fetching', async () => {
+  it('shows a loading spinner while fetching', () => {
     vi.spyOn(songsApi, 'fetchSongById').mockReturnValue(new Promise(() => {}));
     renderSongDetail();
     expect(document.querySelector('.animate-spin')).toBeInTheDocument();
@@ -104,17 +116,53 @@ describe('SongDetail', () => {
 
   it('preserves query params in the URL when closing', async () => {
     vi.spyOn(songsApi, 'fetchSongById').mockResolvedValue(mockSong);
+    const queryClient = createQueryClient();
     render(
-      <MemoryRouter initialEntries={['/details/1?query=eminem&page=2']}>
-        <Routes>
-          <Route path="/details/:id" element={<SongDetail />} />
-          <Route path="/" element={<div>Home Page</div>} />
-        </Routes>
-      </MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/details/1?query=eminem&page=2']}>
+          <Routes>
+            <Route path="/details/:id" element={<SongDetail />} />
+            <Route path="/" element={<div>Home Page</div>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
     );
 
     await waitFor(() => screen.getByText('Lose Yourself'));
     fireEvent.click(screen.getByRole('button'));
     expect(screen.getByText('Home Page')).toBeInTheDocument();
+  });
+
+  it('does not refetch same song detail when reopened — serves from cache', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, staleTime: 5 * 60 * 1000 },
+      },
+    });
+
+    const spy = vi.spyOn(songsApi, 'fetchSongById').mockResolvedValue(mockSong);
+
+    const { rerender } = render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/details/1']}>
+          <Routes>
+            <Route path="/details/:id" element={<SongDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/details/1']}>
+          <Routes>
+            <Route path="/details/:id" element={<SongDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
   });
 });
