@@ -1,12 +1,15 @@
 import { create } from 'zustand';
-import { type FormData } from '../schema/formSchema';
 import { COUNTRIES } from '../constants/countries';
 
-export interface Submission extends Omit<
-  FormData,
-  'image' | 'confirmPassword'
-> {
+export interface Submission {
   id: string;
+  name: string;
+  age: number;
+  email: string;
+  gender: string;
+  password: string;
+  country: string;
+  terms: boolean;
   imageBase64: string;
   isNew: boolean;
 }

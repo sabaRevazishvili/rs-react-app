@@ -18,6 +18,7 @@ export const COUNTRIES = [
   'Finland',
   'France',
   'Germany',
+  'Georgia',
   'Greece',
   'Hungary',
   'India',
