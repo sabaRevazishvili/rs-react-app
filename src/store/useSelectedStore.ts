@@ -18,10 +18,16 @@ interface SelectedStore {
 export const useSelectedStore = create<SelectedStore>((set) => ({
   selectedItems: [],
   addItem: (item) =>
-    set((state) => ({ selectedItems: [...state.selectedItems, item] })),
+    set((state) => ({
+      selectedItems: state.selectedItems.some((i) => i.trackId === item.trackId)
+        ? state.selectedItems
+        : [...state.selectedItems, item],
+    })),
   removeItem: (id) =>
     set((state) => ({
       selectedItems: state.selectedItems.filter((i) => i.trackId !== id),
     })),
   clearAll: () => set({ selectedItems: [] }),
 }));
+
+export type { Track };

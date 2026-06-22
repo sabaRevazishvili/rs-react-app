@@ -1,30 +1,37 @@
-import { Link } from 'react-router-dom';
-import { useTheme } from '../hooks/useTheme';
+'use client';
+
+import { Link } from '@/i18n/navigation';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useTheme } from '@/hooks/useTheme';
+import { useTranslations } from 'next-intl';
 
 const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
+  const t = useTranslations('Navbar');
 
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 bg-zinc-800/90 backdrop-blur-md border-b border-zinc-700">
-      <div className="flex h-14 items-center justify-center gap-12">
+    <nav className="fixed top-0 left-0 z-50 w-full border-b border-zinc-700 bg-zinc-800/90 backdrop-blur-md">
+      <div className="flex h-14 items-center justify-center gap-8 sm:gap-12">
         <Link
-          to="/"
-          className="text-zinc-100 hover:text-white text-sm uppercase tracking-widest font-semibold transition-all hover:scale-105"
+          href="/"
+          className="text-sm font-semibold uppercase tracking-widest text-zinc-100 transition-all hover:scale-105 hover:text-white"
         >
-          Home
+          {t('home')}
         </Link>
         <Link
-          to="/about"
-          className="text-zinc-100 hover:text-white text-sm uppercase tracking-widest font-semibold transition-all hover:scale-105"
+          href="/about"
+          className="text-sm font-semibold uppercase tracking-widest text-zinc-100 transition-all hover:scale-105 hover:text-white"
         >
-          About
+          {t('about')}
         </Link>
         <button
+          type="button"
           onClick={toggleTheme}
-          className="text-zinc-100 hover:text-white text-sm uppercase tracking-widest font-semibold transition-all hover:scale-105 cursor-pointer"
+          className="cursor-pointer text-sm font-semibold uppercase tracking-widest text-zinc-100 transition-all hover:scale-105 hover:text-white"
         >
-          {theme === 'dark' ? ' Light' : ' Dark'}
+          {theme === 'dark' ? t('light') : t('dark')}
         </button>
+        <LanguageSwitcher />
       </div>
     </nav>
   );
